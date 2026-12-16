@@ -1,7 +1,8 @@
-const {chromium}=require('playwright');
+const {chromium,webkit}=require('playwright');
+const engine=process.env.BROWSER==='webkit'?webkit:chromium;
 const assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const browser=await engine.launch({headless:true,...(engine===chromium?{args:['--no-sandbox']}:{})});
  try{
  const context=await browser.newContext({viewport:{width:375,height:667},isMobile:true,hasTouch:true,deviceScaleFactor:2});
  const page=await context.newPage();const errors=[], external=[];
@@ -30,6 +31,6 @@ const assert=require('node:assert/strict');
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('devpath-v1')).future),42);
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('devpath-v1')).extraNotes['4:1']),'SELECT nombre FROM bomberos WHERE edad IS NULL');
  assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
- console.log('PASS mobile navigation, saved progress, SQL task isolation, offline reload, no automatic third-party requests, no page errors');
+ console.log('PASS '+(process.env.BROWSER||'chromium')+' mobile navigation, saved progress, SQL task isolation, offline reload, no automatic third-party requests, no page errors');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
