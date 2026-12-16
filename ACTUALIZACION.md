@@ -1,6 +1,7 @@
 # Actualización integral — 16/12/2026
 
 ## Cambios
+- Resaltado de sintaxis local en los ejemplos del manual, las soluciones orientativas y los bloques de código del tutor (con lenguaje reconocido). Funciona sin red tras activar la caché v3, conserva el código original y no añade bibliotecas ni peticiones externas. El editor básico mantiene su textarea; el editor avanzado CodeMirror sigue disponible.
 - Compatibilidad con el formato devpath-v1 original y campos no reconocidos; validación previa a la importación y copia anterior. Un fallo de lectura protege los datos de las sobrescrituras; un fallo de escritura se muestra sin alertas repetidas.
 - PWA versionada: precaché del HTML, scripts locales (incluidas URLs con versión), workers, icono y manifest; eliminación solo de cachés DevPath antiguas tras activar. No se fuerza la activación en mitad de una sesión. Tras cerrar todas las ventanas y abrir de nuevo, la versión nueva debe quedar activa.
 - Menos peticiones y memoria: vídeos, CodeMirror y JVM bajo demanda, sin precargar automáticamente Java; límite de salida del programa y de sentencias SQL. Los workers se terminan al acabar o abandonar la sección.

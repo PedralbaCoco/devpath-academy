@@ -46,3 +46,29 @@ test('all local HTML scripts and precached paths exist and parse',()=>{
  for(const match of sw.matchAll(/'\.\/([^']*)'/g))assert.ok(fs.existsSync(path.join(root,match[1].split('?')[0])),match[1]);
  for(const match of html.matchAll(/<script src="([^"]+)"/g))assert.ok(sw.includes("'./"+match[1]+"'"),match[1]);
 });
+test('syntax highlighting distinguishes Java and SQL without altering example text',()=>{
+ const ctx=load('syntax.js');
+ const java='int edad = 35;\nString nombre = "David";\nboolean activo = true;\nSystem.out.println(nombre); // ejemplo';
+ const highlighted=ctx.dpHighlight(java,'java');
+ for(const [kind,value] of [['type','int'],['number','35'],['string','&quot;David&quot;'],['literal','true'],['method','println'],['comment','// ejemplo']])assert.ok(highlighted.includes('<span class="syn-'+kind+'">'+value+'</span>'),kind);
+ const sql=ctx.dpHighlight("SeLeCt nombre FROM bomberos WHERE edad >= 18 AND nombre='O''Brien'; -- ejemplo",'sql');
+ assert.ok(sql.includes('class="syn-keyword">SeLeCt'));
+ assert.ok(sql.includes('class="syn-string">&#39;O&#39;&#39;Brien&#39;'));
+ assert.ok(sql.includes('class="syn-comment">-- ejemplo'));
+ assert.ok(!ctx.dpHighlight('int n=3; n--;','java').includes('syn-comment'));
+ const curriculum=load('curriculum.js',{window:{}});
+ for(const [i,chapter] of curriculum.window.devpathCurriculum.entries()){
+  for(const [, ,sample] of chapter){
+   assert.equal(ctx.dpHighlight(sample,i===4||i===5?'sql':'java').replace(/<\/?span(?: class="syn-[a-z]+")?>/g,''),ctx.dpSyntaxEscape(sample));
+  }
+ }
+});
+test('syntax markup escapes code and tutor content rather than injecting HTML',()=>{
+ const ctx=load('syntax.js');
+ const hostile='String s = "<img src=x onerror=alert(1)>";\n</script><script>alert(2)</script>';
+ const html=ctx.dpHighlight(hostile);
+ assert.ok(!html.includes('<img'));
+ assert.ok(!html.includes('<script'));
+ assert.equal(html.replace(/<\/?span(?: class="syn-[a-z]+")?>/g,''),ctx.dpSyntaxEscape(hostile));
+ assert.equal(ctx.dpHighlight('<img src=x>','text'),'&lt;img src=x&gt;');
+});
