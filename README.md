@@ -11,6 +11,6 @@ Academia personal estática en español: 14 semanas de Java, SQL y backend con t
 
 ## Pruebas
 `node --test tests/core.test.cjs` (Node 22 o superior, sin dependencias).
-Prueba de navegación móvil automatizada: `npm install --no-save --package-lock=false playwright@1.58.2`, `npx playwright install chromium`, servidor local en puerto 8765 y `node tests/browser.cjs`. En CI también se prueba WebKit, motor cercano a Safari; sigue siendo necesaria la validación en iPhone real.
+Prueba de navegación móvil automatizada: `npm install --no-save --package-lock=false playwright@1.58.2`, `npx playwright install chromium`, servidor local en puerto 8765 y `node tests/browser.cjs`. En CI también se prueba la navegación y persistencia online en WebKit; la recarga offline y la instalación requieren validación en Safari/iPhone real.
 
 Consulta [ACTUALIZACION.md](ACTUALIZACION.md) para el alcance, limitaciones y lista de comprobaciones.
