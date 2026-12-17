@@ -127,7 +127,7 @@ test('SQL reference solutions execute on both real SQLite datasets',()=>{
  }
 });
 test('advanced Java tasks retain the legacy key and provide independent cases',()=>{
- const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const html=fs.readFileSync(path.join(root,'app.js'),'utf8');
  const constants=html.slice(html.indexOf('const dpJavaCases='),html.indexOf('function dpLearningPanel'));
  const ctx=load('java-challenges.js');vm.runInContext(constants,ctx);
  for(let week=0;week<4;week++){
