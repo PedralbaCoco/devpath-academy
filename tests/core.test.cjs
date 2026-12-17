@@ -72,3 +72,68 @@ test('syntax markup escapes code and tutor content rather than injecting HTML',(
  assert.equal(html.replace(/<\/?span(?: class="syn-[a-z]+")?>/g,''),ctx.dpSyntaxEscape(hostile));
  assert.equal(ctx.dpHighlight('<img src=x>','text'),'&lt;img src=x&gt;');
 });
+test('training bank has four valid progressive questions in every week and balanced interview scope',()=>{
+ const ctx=load('training.js');
+ const questions=vm.runInContext('dpQuestions',ctx);
+ assert.equal(questions.length,56);
+ assert.equal(new Set(questions.map(q=>q.id)).size,56);
+ for(let week=0;week<14;week++){
+  const group=questions.filter(q=>q.week===week);
+  assert.equal(group.length,4);assert.deepEqual(Array.from(new Set(group.map(q=>q.level))),[1,2,3]);
+  for(const q of group){assert.equal(q.options.length,4);assert.equal(new Set(q.options).size,4);assert.ok(q.correct>=0&&q.correct<4&&q.explanation);}
+ }
+ const exam=ctx.dpSessionQuestions({},'interview',0);
+ assert.equal(exam.length,14);
+ assert.equal(new Set(exam.map(id=>questions.find(q=>q.id===id).week)).size,14);
+ const state={lastLesson:3};
+ assert.equal(ctx.dpRecommendWeek(state),3);
+ assert.equal(ctx.dpTrainingAnswer(state,'w0q1',1),false);
+ assert.equal(ctx.dpRecommendWeek(state),0);
+ assert.equal(ctx.dpTrainingAnswer(state,'w0q1',0),true);
+ assert.equal(ctx.dpTrainingStats(state,0).mastered,1);
+ assert.equal(state.trainingRecords.w0q1.attempts,2);
+ assert.throws(()=>ctx.dpTrainingAnswer(state,'w0q1',9));
+ assert.ok(ctx.dpAdaptiveContext(state).includes('semana 1'));
+});
+test('merging two devices preserves legacy local drafts, unique incoming data and idempotent counters',()=>{
+ const ctx=load('progress.js');
+ const a={done:{0:true},notes:{0:'local'},quiz:{0:1},extraJava:{0:'java local'},projectFiles:{'Main.java':'local'},quizAttempts:{0:{correct:2,wrong:1}},trainingRecords:{w0q1:{attempts:2,correct:1,lastCorrect:false,lastAt:'2026-12-16'}},practice:{'4:Reto principal':{attempts:2,passed:true}},unknown:'local'};
+ const b={done:{1:true},notes:{0:'remote',1:'incoming'},quiz:{1:0},extraJava:{'0:advanced':'java extra'},projectFiles:{'Other.java':'incoming'},quizAttempts:{0:{correct:3,wrong:1}},trainingRecords:{w0q1:{attempts:3,correct:2,lastCorrect:true,lastAt:'2026-12-17'}},practice:{'4:Reto principal':{attempts:3,passed:false}},unknown:'remote'};
+ const {value:m,conflicts}=ctx.dpMergeProgress(a,b);
+ assert.equal(m.notes[0],'local');assert.equal(m.notes[1],'incoming');assert.ok(m.done[0]&&m.done[1]);
+ assert.equal(m.extraJava['0:advanced'],'java extra');assert.equal(m.projectFiles['Other.java'],'incoming');
+ assert.equal(m.quizAttempts[0].correct,3);assert.equal(m.trainingRecords.w0q1.lastCorrect,true);
+ assert.equal(m.practice['4:Reto principal'].passed,true);assert.equal(m.unknown,'local');
+ assert.ok(conflicts.includes('notes: 0'));assert.equal(ctx.dpMergeProgress(m,b).value.quizAttempts[0].correct,3);
+ assert.throws(()=>ctx.dpValidateProgress(JSON.parse('{"notes":{"__proto__":"bad"}}')));
+ assert.throws(()=>ctx.dpValidateProgress({trainingActive:{id:'x',mode:'practice',ids:['bad'],position:0,answers:{}}}));
+});
+test('SQL reference solutions execute on both real SQLite datasets',()=>{
+ const {DatabaseSync}=require('node:sqlite');
+ const ctx=load('practice.js'),tasks=vm.runInContext('dpTasks',ctx);
+ const source=fs.readFileSync(path.join(root,'sql-runner.js'),'utf8');
+ const fixtures=Array.from(source.matchAll(/db\.run\("([^"]+)"\)/g),m=>m[1]);
+ assert.equal(tasks.length,10);assert.equal(fixtures.length,2);
+ for(const variant of [false,true]){
+  const db=new DatabaseSync(':memory:');
+  try{
+   db.exec(fixtures[0]);if(variant)db.exec(fixtures[1]);
+   for(const t of tasks){const rows=db.prepare(t.reference).all();assert.ok(rows.length,t.title);}
+   const open=tasks.find(t=>t.title.includes('brigadas con incidencias abiertas'));
+   const rows=db.prepare(open.reference).all();
+   assert.equal(Object.values(rows.find(r=>r.nombre==='Este'))[1],0);
+   if(variant)assert.equal(Object.values(rows.find(r=>r.nombre==='Oeste'))[1],0);
+  }finally{db.close();}
+ }
+});
+test('advanced Java tasks retain the legacy key and provide independent cases',()=>{
+ const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const constants=html.slice(html.indexOf('const dpJavaCases='),html.indexOf('function dpLearningPanel'));
+ const ctx=load('java-challenges.js');vm.runInContext(constants,ctx);
+ for(let week=0;week<4;week++){
+  const basic=ctx.dpJavaChallenge(week,false),advanced=ctx.dpJavaChallenge(week,true);
+  assert.equal(basic.key,String(week));assert.equal(advanced.key,week+':advanced');
+  assert.ok(advanced.cases.length>=4);assert.ok(advanced.solution.includes('public class Main'));
+  assert.ok(!advanced.solution.includes('// Escribe tu solución aquí'));
+ }
+});
