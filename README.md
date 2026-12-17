@@ -21,3 +21,6 @@ Consulta [ACTUALIZACION.md](ACTUALIZACION.md) para el alcance, limitaciones y li
 - Progreso → Exportar y Combinar: puedes conservar una copia en iCloud Drive/Archivos u otra carpeta privada y combinarla manualmente en otro dispositivo. Se mantienen los logros y los borradores locales si hay conflictos. Conserva el archivo de origen para recuperar versiones distintas. No es sincronización automática ni se incluyen credenciales o chats.
 - El tutor recibe un resumen de resultados y errores cuando envías una consulta; la práctica y las recomendaciones funcionan localmente sin IA.
 - Pruebas Java de referencia: `node --test tests/java.test.cjs` (Java 21 o compatible con ejecución directa de archivos fuente).
+
+## Espacio de estudio
+En **Estudio** se encuentran la biblioteca con búsqueda por conceptos, favoritos, apuntes por lección, tarjetas de memoria y calendario. Apuntes y revisiones se conservan en el progreso local y se exportan junto a los datos históricos. Se mantiene la copia manual entre dispositivos; no hay sincronización ni servidor adicional.
