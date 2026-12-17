@@ -2,8 +2,36 @@
 const DP_PROGRESS_KEY = 'devpath-v1';
 const dpObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const dpMaps = ['done','notes','quiz','quizAttempts','videos','extraJava','javaPractice','javaRuns','practice','extraNotes','projectFiles','studyDays','projects','reviewSchedule','trainingRecords','trainingSessions'];
+const dpCounter = v => Number.isSafeInteger(v)&&v>=0?v:0;
+const dpIsCounter = v => Number.isSafeInteger(v)&&v>=0;
+const dpString = v => typeof v==='string';
+const dpBoolean = v => typeof v==='boolean';
+const dpDate = v => typeof v==='string'&&v.length<=64;
+const dpSchemas = {
+  quizAttempts:{correct:dpIsCounter,wrong:dpIsCounter},
+  javaPractice:{attempts:dpIsCounter,passed:dpBoolean,lastPassed:dpIsCounter,total:dpIsCounter,lastDate:dpDate},
+  practice:{attempts:dpIsCounter,passed:dpBoolean,lastDate:dpDate},
+  javaRuns:{code:dpString,output:dpString,date:dpDate},
+  reviewSchedule:{level:v=>Number.isInteger(v)&&v>=0&&v<=4,due:dpDate},
+  trainingRecords:{attempts:dpIsCounter,correct:dpIsCounter,lastCorrect:dpBoolean,lastAt:dpDate},
+  trainingSessions:{mode:v=>['practice','interview'].includes(v),score:dpIsCounter,total:dpIsCounter,at:dpDate}
+};
+// Conserva extensiones desconocidas válidas sin permitir claves peligrosas ni estructuras desmesuradas.
+function dpCheckTree(value){
+  const stack=[[value,0]];let count=0;
+  while(stack.length){
+    const [item,depth]=stack.pop();
+    if(++count>200000||depth>32)throw Error('Estructura de progreso demasiado compleja');
+    if(item===null||typeof item!=='object')continue;
+    for(const key of Object.keys(item)){
+      if(['__proto__','constructor','prototype'].includes(key))throw Error('Clave no admitida');
+      stack.push([item[key],depth+1]);
+    }
+  }
+}
 function dpValidateProgress(value) {
   if (!dpObject(value)) throw Error('El progreso debe ser un objeto.');
+  dpCheckTree(value);
   if(Object.keys(value).some(k=>['__proto__','constructor','prototype'].includes(k)))throw Error('Clave no admitida');
   for (const key of dpMaps) {
     if (value[key] !== undefined && !dpObject(value[key])) throw Error('Campo inválido: '+key);
@@ -15,6 +43,19 @@ function dpValidateProgress(value) {
   for (const key of ['quizAttempts','javaPractice','practice','javaRuns','reviewSchedule','trainingRecords','trainingSessions']) {
     if (Object.values(value[key] || {}).some(v => !dpObject(v))) throw Error('Registro inválido: '+key);
   }
+  for(const key of ['done','videos','projects','studyDays']){
+    if(Object.values(value[key]||{}).some(v=>typeof v!=='boolean'))throw Error('Indicador inválido: '+key);
+  }
+  if(Object.values(value.quiz||{}).some(v=>!Number.isInteger(v)||v<0||v>3))throw Error('Respuesta inválida');
+  for(const [map,schema] of Object.entries(dpSchemas)){
+    for(const record of Object.values(value[map]||{})){
+      for(const [field,valid] of Object.entries(schema)){
+        if(Object.hasOwn(record,field)&&!valid(record[field]))throw Error('Campo inválido: '+map+'.'+field);
+      }
+    }
+  }
+  if(value.lastLesson!==undefined&&(!Number.isInteger(value.lastLesson)||value.lastLesson<0||value.lastLesson>=14))throw Error('Lección inválida');
+  if(value.tutorProfile!==undefined&&typeof value.tutorProfile!=='string')throw Error('Perfil inválido');
   if(value.trainingActive!==undefined){
     const t=value.trainingActive;
     if(!dpObject(t)||typeof t.id!=='string'||!t.id.length||t.id.length>100||!['practice','interview'].includes(t.mode)||!Array.isArray(t.ids)||t.ids.length<1||t.ids.length>14||new Set(t.ids).size!==t.ids.length||t.ids.some(id=>typeof id!=='string'||!/^w(?:[0-9]|1[0-3])q[1-4]$/.test(id))||!dpObject(t.answers)||!Number.isInteger(t.position)||t.position<0||t.position>=t.ids.length||Object.entries(t.answers).some(([id,v])=>!t.ids.includes(id)||!Number.isInteger(v)||v<0||v>3))throw Error('Sesión de práctica inválida');
@@ -37,6 +78,7 @@ function dpStorageNotice(message) {
 }
 function dpWriteProgress(value, restoring=false) {
   try {
+    dpValidateProgress(value);
     if(dpReadBlocked && !restoring) throw Error('Datos originales protegidos');
     if(restoring) {
       const previous=localStorage.getItem(DP_PROGRESS_KEY);
