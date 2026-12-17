@@ -79,3 +79,11 @@ body.academy .editorTools button{min-width:44px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(max-width:760px){body.academy nav button:last-child{font-size:10px}body.academy nav button span:not(.dp-study-icon){max-width:100%;overflow:hidden;text-overflow:ellipsis}}
 @media(max-width:350px){body.academy nav button:last-child{font-size:9px}}
+/* The scrolling viewport stops above the mobile navigation, not behind it. */
+@media(max-width:760px){
+ body.academy{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+ body.academy>header{flex:0 0 auto}
+ body.academy main,body.academy.tutorpage main{flex:1 1 0;min-height:0;width:100%;height:auto;margin:0 auto calc(65px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior-y:contain;padding-bottom:24px;scroll-padding-bottom:12px}
+ body.academy.tutorpage main{overflow:hidden;padding-bottom:0}
+ body.academy nav,body.academy.tutorpage nav{height:calc(65px + env(safe-area-inset-bottom));align-items:center}
+}
