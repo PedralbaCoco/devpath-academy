@@ -77,3 +77,5 @@ body.academy .editorTools button{min-width:44px}
 }
 @media(max-width:350px){body.academy nav button{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:760px){body.academy nav button:last-child{font-size:10px}body.academy nav button span:not(.dp-study-icon){max-width:100%;overflow:hidden;text-overflow:ellipsis}}
+@media(max-width:350px){body.academy nav button:last-child{font-size:9px}}

@@ -45,6 +45,7 @@ test('all local HTML scripts and precached paths exist and parse',()=>{
  new vm.Script(sw);
  for(const match of sw.matchAll(/'\.\/([^']*)'/g))assert.ok(fs.existsSync(path.join(root,match[1].split('?')[0])),match[1]);
  for(const match of html.matchAll(/<script src="([^"]+)"/g))assert.ok(sw.includes("'./"+match[1]+"'"),match[1]);
+ for(const match of html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g))assert.ok(sw.includes("'./"+match[1]+"'"),match[1]);
 });
 test('syntax highlighting distinguishes Java and SQL without altering example text',()=>{
  const ctx=load('syntax.js');
