@@ -7,7 +7,7 @@ const vm=require('node:vm');
 const {spawnSync}=require('node:child_process');
 test('the four new Java reference programs pass every documented case',()=>{
  const root=path.join(__dirname,'..'),ctx=vm.createContext({});
- const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+ const html=fs.readFileSync(path.join(root,'app.js'),'utf8');
  vm.runInContext(fs.readFileSync(path.join(root,'java-challenges.js'),'utf8'),ctx);
  vm.runInContext(html.slice(html.indexOf('const dpJavaCases='),html.indexOf('function dpLearningPanel')),ctx);
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'devpath-java-'));
