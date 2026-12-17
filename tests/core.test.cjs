@@ -45,6 +45,7 @@ test('all local HTML scripts and precached paths exist and parse',()=>{
  new vm.Script(sw);
  for(const match of sw.matchAll(/'\.\/([^']*)'/g))assert.ok(fs.existsSync(path.join(root,match[1].split('?')[0])),match[1]);
  for(const match of html.matchAll(/<script src="([^"]+)"/g))assert.ok(sw.includes("'./"+match[1]+"'"),match[1]);
+ for(const match of html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g))assert.ok(sw.includes("'./"+match[1]+"'"),match[1]);
 });
 test('syntax highlighting distinguishes Java and SQL without altering example text',()=>{
  const ctx=load('syntax.js');
@@ -136,4 +137,22 @@ test('advanced Java tasks retain the legacy key and provide independent cases',(
   assert.ok(advanced.cases.length>=4);assert.ok(advanced.solution.includes('public class Main'));
   assert.ok(!advanced.solution.includes('// Escribe tu solución aquí'));
  }
+});
+test('study extensions validate and merge without altering previous progress',()=>{
+ const ctx=load('progress.js');
+ const a={notes:{0:'code'},studyNotes:{0:'local'},bookmarks:{0:true},flashReview:{'0:0':{level:2,due:'2026-12-20'}}};
+ const b={studyNotes:{0:'remote',1:'new'},bookmarks:{1:true},flashReview:{'0:0':{level:1,due:'2026-12-18'}}};
+ const {value,conflicts}=ctx.dpMergeProgress(a,b);
+ assert.equal(value.notes[0],'code');assert.equal(value.studyNotes[0],'local');assert.equal(value.studyNotes[1],'new');
+ assert.ok(value.bookmarks[0]&&value.bookmarks[1]);assert.equal(value.flashReview['0:0'].due,'2026-12-18');assert.ok(conflicts.includes('studyNotes: 0'));
+ assert.throws(()=>ctx.dpValidateProgress({studyNotes:{0:7}}));
+ assert.throws(()=>ctx.dpValidateProgress({flashReview:{'0:0':{level:99,due:'2026-12-18'}}}));
+});
+test('flash review dates and streak cross calendar boundaries',()=>{
+ const ctx=load('study.js');const s={studyDays:{'2026-12-31':true,'2027-01-01':true}};
+ assert.equal(ctx.dpStreak(s,'2027-01-01'),2);assert.equal(ctx.dpStreak(s,'2027-01-02'),2);
+ assert.equal(ctx.dpFlashRate(s,'0:0',true,'2026-12-31').due,'2027-01-01');
+ assert.equal(ctx.dpFlashRate(s,'0:0',true,'2027-01-01').due,'2027-01-04');
+ assert.equal(ctx.dpFlashRate(s,'0:0',false,'2027-01-04').level,0);
+ assert.throws(()=>ctx.dpFlashRate(s,'bad',true));
 });

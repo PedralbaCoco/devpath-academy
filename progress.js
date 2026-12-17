@@ -1,7 +1,7 @@
 /* Compatibilidad con el formato devpath-v1. No elimina claves desconocidas. */
 const DP_PROGRESS_KEY = 'devpath-v1';
 const dpObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-const dpMaps = ['done','notes','quiz','quizAttempts','videos','extraJava','javaPractice','javaRuns','practice','extraNotes','projectFiles','studyDays','projects','reviewSchedule','trainingRecords','trainingSessions'];
+const dpMaps = ['done','notes','quiz','quizAttempts','videos','extraJava','javaPractice','javaRuns','practice','extraNotes','projectFiles','studyDays','projects','reviewSchedule','trainingRecords','trainingSessions','studyNotes','bookmarks','flashReview'];
 const dpCounter = v => Number.isSafeInteger(v)&&v>=0?v:0;
 const dpIsCounter = v => Number.isSafeInteger(v)&&v>=0;
 const dpString = v => typeof v==='string';
@@ -14,6 +14,7 @@ const dpSchemas = {
   javaRuns:{code:dpString,output:dpString,date:dpDate},
   reviewSchedule:{level:v=>Number.isInteger(v)&&v>=0&&v<=4,due:dpDate},
   trainingRecords:{attempts:dpIsCounter,correct:dpIsCounter,lastCorrect:dpBoolean,lastAt:dpDate},
+  flashReview:{level:v=>Number.isInteger(v)&&v>=0&&v<=5,due:v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)},
   trainingSessions:{mode:v=>['practice','interview'].includes(v),score:dpIsCounter,total:dpIsCounter,at:dpDate}
 };
 // Conserva extensiones desconocidas válidas sin permitir claves peligrosas ni estructuras desmesuradas.
@@ -37,13 +38,13 @@ function dpValidateProgress(value) {
     if (value[key] !== undefined && !dpObject(value[key])) throw Error('Campo inválido: '+key);
     if(Object.keys(value[key]||{}).some(k=>['__proto__','constructor','prototype'].includes(k)))throw Error('Clave no admitida: '+key);
   }
-  for (const key of ['notes','extraNotes','extraJava','projectFiles']) {
+  for (const key of ['notes','extraNotes','extraJava','projectFiles','studyNotes']) {
     if (Object.values(value[key] || {}).some(v => typeof v !== 'string')) throw Error('Texto inválido: '+key);
   }
-  for (const key of ['quizAttempts','javaPractice','practice','javaRuns','reviewSchedule','trainingRecords','trainingSessions']) {
+  for (const key of ['quizAttempts','javaPractice','practice','javaRuns','reviewSchedule','trainingRecords','trainingSessions','flashReview']) {
     if (Object.values(value[key] || {}).some(v => !dpObject(v))) throw Error('Registro inválido: '+key);
   }
-  for(const key of ['done','videos','projects','studyDays']){
+  for(const key of ['done','videos','projects','studyDays','bookmarks']){
     if(Object.values(value[key]||{}).some(v=>typeof v!=='boolean'))throw Error('Indicador inválido: '+key);
   }
   if(Object.values(value.quiz||{}).some(v=>!Number.isInteger(v)||v<0||v>3))throw Error('Respuesta inválida');
@@ -108,7 +109,7 @@ function dpMergeProgress(current,incoming){
  const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
  const numeric=v=>Number.isSafeInteger(v)&&v>=0?v:0;
  const newer=(x,y,field)=>String(y?.[field]||'')>String(x?.[field]||'')?y:x;
- const booleans=new Set(['done','videos','projects','studyDays']);
+ const booleans=new Set(['done','videos','projects','studyDays','bookmarks']);
  const records=new Set(['javaPractice','practice','trainingRecords']);
  for(const map of dpMaps){
   if(!own(a,map)&&!own(b,map))continue;
@@ -124,7 +125,7 @@ function dpMergeProgress(current,incoming){
     merged[key]={...y,...x,...best,attempts:Math.max(numeric(x.attempts),numeric(y.attempts))};
     if(map==='trainingRecords')merged[key].correct=Math.max(numeric(x.correct),numeric(y.correct));
     else merged[key].passed=!!(x.passed||y.passed);
-   }else if(map==='reviewSchedule'){
+   }else if(map==='reviewSchedule'||map==='flashReview'){
     // Un repaso pendiente no se retrasa por fusionar otro dispositivo.
     merged[key]=String(y.due||'')<String(x.due||'')?y:x;
    }else if(map==='javaRuns'){
