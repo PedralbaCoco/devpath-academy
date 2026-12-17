@@ -1,17 +1,23 @@
 /* Compatibilidad con el formato devpath-v1. No elimina claves desconocidas. */
 const DP_PROGRESS_KEY = 'devpath-v1';
 const dpObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
-const dpMaps = ['done','notes','quiz','quizAttempts','videos','extraJava','javaPractice','javaRuns','practice','extraNotes','projectFiles','studyDays','projects','reviewSchedule'];
+const dpMaps = ['done','notes','quiz','quizAttempts','videos','extraJava','javaPractice','javaRuns','practice','extraNotes','projectFiles','studyDays','projects','reviewSchedule','trainingRecords','trainingSessions'];
 function dpValidateProgress(value) {
   if (!dpObject(value)) throw Error('El progreso debe ser un objeto.');
+  if(Object.keys(value).some(k=>['__proto__','constructor','prototype'].includes(k)))throw Error('Clave no admitida');
   for (const key of dpMaps) {
     if (value[key] !== undefined && !dpObject(value[key])) throw Error('Campo inválido: '+key);
+    if(Object.keys(value[key]||{}).some(k=>['__proto__','constructor','prototype'].includes(k)))throw Error('Clave no admitida: '+key);
   }
   for (const key of ['notes','extraNotes','extraJava','projectFiles']) {
     if (Object.values(value[key] || {}).some(v => typeof v !== 'string')) throw Error('Texto inválido: '+key);
   }
-  for (const key of ['quizAttempts','javaPractice','practice','javaRuns','reviewSchedule']) {
+  for (const key of ['quizAttempts','javaPractice','practice','javaRuns','reviewSchedule','trainingRecords','trainingSessions']) {
     if (Object.values(value[key] || {}).some(v => !dpObject(v))) throw Error('Registro inválido: '+key);
+  }
+  if(value.trainingActive!==undefined){
+    const t=value.trainingActive;
+    if(!dpObject(t)||typeof t.id!=='string'||!t.id.length||t.id.length>100||!['practice','interview'].includes(t.mode)||!Array.isArray(t.ids)||t.ids.length<1||t.ids.length>14||new Set(t.ids).size!==t.ids.length||t.ids.some(id=>typeof id!=='string'||!/^w(?:[0-9]|1[0-3])q[1-4]$/.test(id))||!dpObject(t.answers)||!Number.isInteger(t.position)||t.position<0||t.position>=t.ids.length||Object.entries(t.answers).some(([id,v])=>!t.ids.includes(id)||!Number.isInteger(v)||v<0||v>3))throw Error('Sesión de práctica inválida');
   }
   return {...value, done:value.done || {}, notes:value.notes || {}, quiz:value.quiz || {}};
 }
@@ -50,4 +56,44 @@ function dpDownload(content,name,type='application/json') {
   const a=document.createElement('a');a.href=url;a.download=name;
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+
+/* Fusión de copias locales. No usa cuentas, servidores ni credenciales. */
+function dpMergeProgress(current,incoming){
+ const a=dpValidateProgress(current),b=dpValidateProgress(incoming),conflicts=[];
+ const result={...b,...a};
+ const own=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
+ const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+ const numeric=v=>Number.isSafeInteger(v)&&v>=0?v:0;
+ const newer=(x,y,field)=>String(y?.[field]||'')>String(x?.[field]||'')?y:x;
+ const booleans=new Set(['done','videos','projects','studyDays']);
+ const records=new Set(['javaPractice','practice','trainingRecords']);
+ for(const map of dpMaps){
+  if(!own(a,map)&&!own(b,map))continue;
+  const left=a[map]||{},right=b[map]||{},merged={...right,...left};
+  for(const key of Object.keys(right)){
+   if(!own(left,key))continue;
+   const x=left[key],y=right[key];if(same(x,y))continue;
+   if(booleans.has(map)&&typeof x==='boolean'&&typeof y==='boolean')merged[key]=x||y;
+   else if(map==='quizAttempts'){
+    merged[key]={...y,...x,correct:Math.max(numeric(x.correct),numeric(y.correct)),wrong:Math.max(numeric(x.wrong),numeric(y.wrong))};
+   }else if(records.has(map)){
+    const best=newer(x,y,map==='trainingRecords'?'lastAt':'lastDate');
+    merged[key]={...y,...x,...best,attempts:Math.max(numeric(x.attempts),numeric(y.attempts))};
+    if(map==='trainingRecords')merged[key].correct=Math.max(numeric(x.correct),numeric(y.correct));
+    else merged[key].passed=!!(x.passed||y.passed);
+   }else if(map==='reviewSchedule'){
+    // Un repaso pendiente no se retrasa por fusionar otro dispositivo.
+    merged[key]=String(y.due||'')<String(x.due||'')?y:x;
+   }else if(map==='javaRuns'){
+    const best=newer(x,y,'date');merged[key]=best;
+    if(!same(x,y))conflicts.push(map+': '+key);
+   }else conflicts.push(map+': '+key);
+  }
+  result[map]=merged;
+ }
+ for(const key of Object.keys(b)){
+  if(!dpMaps.includes(key)&&own(a,key)&&!same(a[key],b[key]))conflicts.push(key);
+ }
+ return {value:dpValidateProgress(result),conflicts};
 }

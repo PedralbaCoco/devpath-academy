@@ -14,3 +14,10 @@ Academia personal estática en español: 14 semanas de Java, SQL y backend con t
 Prueba de navegación móvil automatizada: `npm install --no-save --package-lock=false playwright@1.58.2`, `npx playwright install chromium`, servidor local en puerto 8765 y `node tests/browser.cjs`. En CI también se prueba la navegación y persistencia online en WebKit; la recarga offline y la instalación requieren validación en Safari/iPhone real.
 
 Consulta [ACTUALIZACION.md](ACTUALIZACION.md) para el alcance, limitaciones y lista de comprobaciones.
+
+## Entrenamiento avanzado
+- Desde Retos: 56 preguntas originales repartidas entre las 14 semanas, con tres niveles, explicaciones inmediatas, recomendaciones basadas en errores y sesión reanudable. El simulacro técnico utiliza una pregunta de aplicación o desafío por cada tema y muestra la corrección al finalizar; hay preguntas abiertas con criterios de autoevaluación.
+- Java dispone de ocho retos evaluables por entrada/salida (cuatro originales y cuatro nuevos). SQL dispone de diez retos evaluados con dos conjuntos de datos. Las pruebas no certifican el diseño interno, las complejidades ni la calidad profesional.
+- Progreso → Exportar y Combinar: puedes conservar una copia en iCloud Drive/Archivos u otra carpeta privada y combinarla manualmente en otro dispositivo. Se mantienen los logros y los borradores locales si hay conflictos. Conserva el archivo de origen para recuperar versiones distintas. No es sincronización automática ni se incluyen credenciales o chats.
+- El tutor recibe un resumen de resultados y errores cuando envías una consulta; la práctica y las recomendaciones funcionan localmente sin IA.
+- Pruebas Java de referencia: `node --test tests/java.test.cjs` (Java 21 o compatible con ejecución directa de archivos fuente).

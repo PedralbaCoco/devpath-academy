@@ -16,6 +16,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/core.test.cjs
+      - run: node --test tests/java.test.cjs
   mobile:
     strategy:
       fail-fast: false
