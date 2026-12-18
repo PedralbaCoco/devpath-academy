@@ -32,3 +32,8 @@
 - Manual: índice, accesos a teoría/práctica/evaluación, guardado de favoritos, copiado de ejemplos, estilo nuevo y navegación móvil de seis secciones. El editor, consola, vídeos y retos originales permanecen. La lectura sigue en una sola página para evitar ocultar el editor en móviles antiguos.
 - Las extensiones studyNotes, bookmarks y flashReview se validan y forman parte de la exportación existente. Al combinar dispositivos se conservan notas locales en conflicto, se unen favoritos y se mantiene el repaso más temprano. Una copia importada puede reactivar favoritos eliminados; no hay sincronización automática. La actividad registra días, no duración de estudio.
 - Caché v6 incluye las dos nuevas fuentes locales; no se añaden CDN, servicios, permisos ni cuotas. No se toca el Worker ni la protección de main. Prueba física de Safari/iPhone aconsejada tras actualización.
+
+## 2.0.1 — Barra inferior de iPhone
+- Corrige la superposición observada en la aplicación instalada: la navegación móvil deja de usar posicionamiento fijo y se sitúa como hermana del área de contenido desplazable, en el flujo flex. Se conserva la barra lateral en escritorio y el respeto por la zona segura inferior.
+- Nueva regresión geométrica: posición inferior y ausencia de superposición en 320, 375 y 440 px de ancho, orientación horizontal de 667 px y tutor. La prueba automatizada no reemplaza la comprobación en un iPhone físico.
+- Caché v7. Los datos locales, claves, ejercicios, seguridad y configuración del tutor no cambian.

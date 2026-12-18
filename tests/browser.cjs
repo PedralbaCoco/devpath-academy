@@ -9,6 +9,33 @@ const assert=require('node:assert/strict');
  page.on('pageerror', e=>errors.push(e.message));
  page.on('request', r=>{if(!r.url().startsWith('http://127.0.0.1:8765'))external.push(r.url())});
  await page.goto('http://127.0.0.1:8765/');
+ // Regression: the bottom navigation must stay at the viewport bottom and
+ // outside main, including iPhone portrait sizes and tutor mode.
+ async function assertMobileShell(label){
+  const g=await page.evaluate(()=>{
+   const n=document.querySelector('#nav'),m=document.querySelector('main');
+   const nr=n.getBoundingClientRect(),mr=m.getBoundingClientRect();
+   return {position:getComputedStyle(n).position,sibling:n.parentElement===document.body,navTop:nr.top,navBottom:nr.bottom,mainBottom:mr.bottom,viewport:innerHeight,height:nr.height,
+   navWidth:nr.width,viewportWidth:innerWidth};
+  });
+  assert.equal(g.position,'static',label+' nav must be in normal flow');
+  assert.equal(g.sibling,true,label+' nav must be outside scrolling main');
+  assert.ok(Math.abs(g.navBottom-g.viewport)<=2,label+' nav not at bottom: '+JSON.stringify(g));
+  assert.ok(g.mainBottom<=g.navTop+1,label+' nav overlaps content: '+JSON.stringify(g));
+  assert.ok(g.height>=54&&g.height<=120,label+' nav height: '+JSON.stringify(g));
+  assert.ok(Math.abs(g.navWidth-g.viewportWidth)<=2,label+' nav width');
+ }
+ await assertMobileShell('375px home');
+ for(const size of [{width:440,height:956},{width:320,height:568},{width:667,height:375}]){
+  await page.setViewportSize(size);
+  await assertMobileShell(size.width+'px home');
+  await page.evaluate(()=>go('Tutor IA'));
+  await assertMobileShell(size.width+'px tutor');
+  await page.evaluate(()=>go('Inicio'));
+ }
+ await page.setViewportSize({width:375,height:667});
+ await assertMobileShell('restored portrait');
+
  await page.evaluate(()=>localStorage.setItem('devpath-tutor-token','test-token-memory-only'));
  await page.evaluate(()=>localStorage.setItem('devpath-v1',JSON.stringify({done:{0:true},notes:{0:'Mi código Java',4:'SELECT 1'},quiz:{0:1},lastLesson:0,extraNotes:{'4:1':'SELECT 2'},future:42})));
  await page.reload();await page.getByText('1/14 semanas').waitFor();
@@ -48,6 +75,7 @@ const assert=require('node:assert/strict');
  await page.evaluate(p=>go(p),p);
  assert.ok(await page.locator('#app').textContent());
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),p+' horizontal overflow');
+ await assertMobileShell(p);
  }
  await page.getByRole('button',{name:'Estudio',exact:true}).click();
  await page.locator('#dpTopicSearch').fill('HashMap');

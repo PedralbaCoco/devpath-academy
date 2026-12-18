@@ -1,5 +1,5 @@
 // Cada versión debe enumerar exactamente las URLs utilizadas por index.html.
-const CACHE='devpath-academy-security-v6';
+const CACHE='devpath-academy-security-v7';
 const ASSETS=['./','./index.html','./manifest.json','./icon.png','./progress.js','./app.js','./study.js','./academy.css','./actions.js','./curriculum.js','./syntax.js','./training.js','./java-challenges.js','./editor.js?v=studio2','./runner.js?v=3','./practice.js?v=5','./sql-runner.js','./sql-runner.js?v=3','./java-worker.js?v=secure1'];
 const urls=new Set(ASSETS.map(path=>new URL(path,self.registration.scope).href));
 self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS))));
