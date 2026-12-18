@@ -37,3 +37,9 @@
 - Corrige la superposición observada en la aplicación instalada: la navegación móvil deja de usar posicionamiento fijo y se sitúa como hermana del área de contenido desplazable, en el flujo flex. Se conserva la barra lateral en escritorio y el respeto por la zona segura inferior.
 - Nueva regresión geométrica: posición inferior y ausencia de superposición en 320, 375 y 440 px de ancho, orientación horizontal de 667 px y tutor. La prueba automatizada no reemplaza la comprobación en un iPhone físico.
 - Caché v7. Los datos locales, claves, ejercicios, seguridad y configuración del tutor no cambian.
+
+## 2.1 — Aprendizaje comprensivo
+- Amplía los 57 capítulos originales de las 14 semanas con explicaciones desde los fundamentos, desglose de los ejemplos existentes, resultados esperados cuando procede, errores habituales y una pregunta de recuperación activa con respuesta razonada desplegable.
+- Objetivos semanales, orientación de estudio, primer programa Java completo y presentación en bloques legibles. La explicación principal se divide en párrafos cortos. Se conservan el manual técnico anterior, los retos, las preguntas, los índices y la navegación.
+- El buscador local también encuentra el contenido pedagógico ampliado. No se envían consultas nuevas a la IA ni se requieren servicios externos. La caché v8 incluye todo el temario.
+- Pruebas de cobertura del contenido, navegación y comprensión desplegable; validación física en iPhone sigue siendo recomendable. El material de Spring, JPA, JUnit y Docker incluye fragmentos ilustrativos que requieren un proyecto y dependencias apropiadas para ejecutarlos; no se presentan como programas autónomos.

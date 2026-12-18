@@ -156,3 +156,13 @@ test('flash review dates and streak cross calendar boundaries',()=>{
  assert.equal(ctx.dpFlashRate(s,'0:0',false,'2027-01-04').level,0);
  assert.throws(()=>ctx.dpFlashRate(s,'bad',true));
 });
+test('the expanded learning manual covers all 57 existing chapters in order',()=>{
+ const ctx=vm.createContext({window:{}});
+ for(const name of ['curriculum.js','pedagogy.js'])vm.runInContext(fs.readFileSync(path.join(root,name),'utf8'),ctx);
+ const {devpathCurriculum:old,devpathPedagogy:extra,devpathObjectives:goals}=ctx.window;
+ assert.equal(extra.length,14);assert.equal(goals.length,14);assert.equal(extra.flat().length,57);
+ for(let i=0;i<14;i++){
+  assert.equal(extra[i].length,old[i].length);assert.ok(goals[i].length>50);
+  for(const entry of extra[i]){assert.equal(entry.length,5);assert.ok(entry.every(v=>typeof v==='string'&&v.trim().length>20));assert.ok(entry[0].length>200);assert.ok(entry[1].length>100)}
+ }
+});

@@ -23,7 +23,7 @@ function dpSearchTopics(query){
  lessons.forEach((l,i)=>{
   const chapters=window.devpathCurriculum?.[i]||[];
   const items=[[l[0],l[1],l[3]],...chapters];
-  items.forEach(([title,body,example],j)=>{const all=dpNormalize(title+' '+body+' '+example);if(words.every(w=>all.includes(w)))results.push({i,j:j-1,title,body})});
+  items.forEach(([title,body,example],j)=>{const extra=j>0?window.devpathPedagogy?.[i]?.[j-1]:null;const all=dpNormalize(title+' '+body+' '+example+' '+(extra?.join(' ')||''));if(words.every(w=>all.includes(w)))results.push({i,j:j-1,title,body})});
  });
  return results.slice(0,40);
 }
