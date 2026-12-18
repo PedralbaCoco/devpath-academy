@@ -88,3 +88,23 @@ body.academy .editorTools button{min-width:44px}
  body.academy.tutorpage main{overflow:hidden;padding-bottom:0}
  body.academy>nav,body.academy.tutorpage>nav{position:static;inset:auto;flex:0 0 auto;width:100%;height:calc(65px + env(safe-area-inset-bottom));margin:0;align-items:center;padding:5px max(5px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));overflow:visible}
 }
+
+/* Manual: learning sequence, readable paragraphs and optional retrieval practice. */
+.dp-teach-goal{border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;padding:18px;background:var(--surface2);margin:18px 0 26px}
+.dp-teach-goal h3{margin:0 0 8px}
+.dp-teach-goal p{margin:8px 0}
+.dp-teach-chapter{padding:0 0 26px;margin:26px 0;border-bottom:1px solid var(--line)}
+.dp-teach-chapter h3{font-size:clamp(20px,2.1vw,25px);margin-bottom:14px}
+.dp-teach-chapter h4{font-size:16px;margin:16px 0 6px}
+.dp-teach-chapter p,.dp-teach-goal p,.dp-teach-full p{max-width:76ch;line-height:1.75;overflow-wrap:anywhere}
+.dp-teach-explain{margin:0 0 18px}
+.dp-teach-walk{padding:8px 0}
+.dp-teach-walk p,.dp-teach-error p,.dp-teach-check p{margin:6px 0 10px}
+.dp-teach-error,.dp-teach-check{padding:12px 16px;margin:14px 0;border-radius:10px;border:1px solid var(--line);background:var(--surface2)}
+.dp-teach-error{border-left:4px solid #d6a64c}
+.dp-teach-check{border-left:4px solid var(--accent)}
+.dp-teach-error h4,.dp-teach-check h4{margin-top:0}
+.dp-teach-answer summary{color:var(--accent)!important}
+.dp-teach-summary{font-size:14px;color:var(--muted)}
+.dp-teach-full{padding:20px 0;border-bottom:1px solid var(--line);margin:24px 0}
+@media(max-width:760px){.dp-teach-chapter p,.dp-teach-goal p,.dp-teach-full p{line-height:1.7}.dp-teach-goal,.dp-teach-error,.dp-teach-check{padding:12px}.dp-teach-chapter{margin:20px 0}}
